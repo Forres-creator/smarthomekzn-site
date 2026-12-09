@@ -152,7 +152,13 @@ function renderTestRequests() {
 }
 
 window.addEventListener('storage', event => {
-    if (event.key === requestKey) renderTestRequests();
+    if (!dashboard.hidden && event.key === requestKey) renderTestRequests();
+});
+window.addEventListener('pageshow', () => {
+    if (!dashboard.hidden) renderTestRequests();
+});
+window.addEventListener('focus', () => {
+    if (!dashboard.hidden) renderTestRequests();
 });
 
 function showDashboard(signedIn) {

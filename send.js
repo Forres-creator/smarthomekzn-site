@@ -16,7 +16,7 @@
 
   window.sendLead = async payload => {
     if (PREVIEW) {
-      if (payload.website) return { ok: true, id: '', local: true };
+      if (payload.website) throw new Error('invalid_request');
       const key = 'smarthomekzn-test-requests-v1';
       const records = JSON.parse(localStorage.getItem(key) || '[]');
       const id = 'З-' + crypto.randomUUID().slice(0, 8).toUpperCase();

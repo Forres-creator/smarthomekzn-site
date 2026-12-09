@@ -182,7 +182,7 @@ h1 em{font-style:normal;color:var(--mute)}
 .err:empty{display:none}
 .pn-f .btn:disabled{opacity:.45;cursor:not-allowed}
 .done{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 28px;gap:14px}
-.done .ic{width:64px;height:64px;border-radius:50%;border:1px solid #7BD88F;color:#7BD88F;display:grid;place-items:center;font-size:28px}
+.done [hidden]{display:none}.done .ic{width:64px;height:64px;border-radius:50%;border:1px solid #7BD88F;color:#7BD88F;display:grid;place-items:center;font-size:28px}
 .done h3{font-size:22px;letter-spacing:-.02em}
 .done p{color:var(--mute);max-width:300px}
 .pn.sent .list,.pn.sent .pn-f{display:none}
@@ -294,7 +294,7 @@ footer a:hover{color:var(--ink)}
       <span class="err" id="cErr"></span>
       <button class="btn btn-red" type="submit" id="cSubmit" disabled>Оформить заявку →</button>
     </form>
-    <div class="done" id="done"><div class="ic">✓</div><h3>Заявка <span id="doneId"></span> принята</h3><p id="cartResult">Менеджер перезвонит вам в ближайшее время. Оплачивать ничего не нужно.</p><button class="btn btn-line" data-close type="button">Вернуться в каталог</button></div>
+    <div class="done" id="done"><div class="ic">✓</div><h3>Заявка <span id="doneId"></span> принята</h3><p id="cartResult">Менеджер перезвонит вам в ближайшее время. Оплачивать ничего не нужно.</p><a id="cartAdminLink" class="btn btn-line" href="admin-preview.html?v=cart-sync#order" target="_blank" rel="noopener" hidden>Открыть заявку в панели</a><button class="btn btn-line" data-close type="button">Вернуться в каталог</button></div>
   </div>
 </div>
 
@@ -314,7 +314,7 @@ footer a:hover{color:var(--ink)}
   </div>
 </div>
 
-<script src="send.js?v=general-requests"></script>
+<script src="send.js?v=cart-sync"></script>
 <script src="catalog-data.js"></script>
 <script src="catalog-details.js"></script>
 <script>
@@ -524,6 +524,10 @@ $('#cartForm').addEventListener('submit', async e => {
       items: items.map(({ it, q }) => ({ name: splitName(it.n)[0], qty: q, price: it.p[0] || 0, url: it.u }))
     });
     $('#doneId').textContent = res.id ? '№' + res.id : '';
+    $('#cartResult').textContent = res.local
+      ? 'Заявка сохранена в этом браузере. В панели она находится по указанному номеру.'
+      : 'Менеджер перезвонит вам в ближайшее время. Оплачивать ничего не нужно.';
+    $('#cartAdminLink').hidden = !res.local;
     $('.pn').classList.add('sent');
     cart = {}; saveCart(); updateCart(); render();
     e.target.reset();
