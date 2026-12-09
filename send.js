@@ -3,12 +3,22 @@
   // Предварительная версия на GitHub Pages: PHP там не работает, поэтому заявки не отправляются,
   // а форма только показывает, как будет выглядеть успешная отправка.
   const PREVIEW = /\.github\.io$/.test(location.hostname);
+  const testRequested = new URLSearchParams(location.search).get('test') === '1';
+  let testMode = false;
+  if (PREVIEW) {
+    try {
+      if (testRequested) sessionStorage.setItem('sh-test-mode', '1');
+      testMode = sessionStorage.getItem('sh-test-mode') === '1';
+    } catch (error) {}
+  }
   if (PREVIEW) {
     const meta = document.createElement('meta');
     meta.name = 'robots'; meta.content = 'noindex, nofollow';
     document.head.appendChild(meta);
     const tag = document.createElement('div');
-    tag.textContent = 'Предварительная версия сайта для согласования · заявки в демо-режиме не отправляются';
+    tag.textContent = testMode
+      ? 'Тест заявок · введите вымышленное имя и телефон +7 (000) 000-00-00'
+      : 'Предварительная версия сайта для согласования · заявки в демо-режиме не отправляются';
     tag.style.cssText = 'position:fixed;left:0;right:0;top:0;height:26px;z-index:200;background:#FFC27A;color:#0A0B0D;font:600 12px/26px "Inter Tight",system-ui,sans-serif;padding:0 12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
     const shift = document.createElement('style');
     shift.textContent = 'body{padding-top:26px}header{top:26px!important}.bar{top:98px!important}';
@@ -18,6 +28,17 @@
 
   window.sendLead = async payload => {
     if (PREVIEW) {
+      if (testMode && !payload.website) {
+        if (String(payload.phone).replace(/\D/g, '') !== '70000000000') {
+          throw Object.assign(new Error('test_phone'), { code: 'test_phone' });
+        }
+        const key = 'smarthomekzn-test-requests-v1';
+        const records = JSON.parse(localStorage.getItem(key) || '[]');
+        const id = 'ТЕСТ-' + crypto.randomUUID().slice(0, 8).toUpperCase();
+        records.unshift({ ...payload, id, time: new Date().toISOString() });
+        localStorage.setItem(key, JSON.stringify(records.slice(0, 30)));
+        return { ok: true, id };
+      }
       await new Promise(r => setTimeout(r, 600));
       return { ok: true, id: 'ДЕМО' };
     }
@@ -37,6 +58,7 @@
   };
 
   window.leadError = code => ({
+    test_phone: 'Для тестовой заявки укажите номер +7 (000) 000-00-00.',
     name: 'Укажите имя.',
     phone: 'Проверьте номер телефона.',
     consent: 'Нужно согласие на обработку персональных данных.',

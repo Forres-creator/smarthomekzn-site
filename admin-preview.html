@@ -25,7 +25,7 @@
 </section>
 <div id="demo-dashboard" hidden>
 <h1>Заявки</h1>
-<p class="intro">Демо с вымышленными заявками. Нажмите на строку, чтобы открыть подробности.</p>
+<p class="intro">Тестовые заявки видны в браузере, из которого их отправили. Нажмите на строку, чтобы открыть подробности.</p>
 <nav aria-label="Тип заявки">
     <a href="#order" aria-current="page">Заказы из корзины</a>
     <a href="#lead">Консультации</a>
@@ -89,7 +89,74 @@ const logout = document.getElementById('demo-logout');
 const password = document.getElementById('demo-password');
 const error = document.getElementById('demo-error');
 
+const requestKey = 'smarthomekzn-test-requests-v1';
+
+function appendText(parent, tag, value, className) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = value;
+    parent.append(element);
+    return element;
+}
+
+function renderTestRequests() {
+    document.querySelectorAll('[data-test-request]').forEach(row => row.remove());
+    let records;
+    try {
+        records = JSON.parse(localStorage.getItem(requestKey) || '[]');
+    } catch (error) {
+        return;
+    }
+    for (const [type, section] of [['order', document.getElementById('order')], ['lead', document.getElementById('lead')]]) {
+        const heading = section.querySelector('.columns');
+        let previous = heading;
+        for (const record of records.filter(row => row.type === type)) {
+            const row = document.createElement('details');
+            row.dataset.testRequest = '';
+            const summary = document.createElement('summary');
+            row.append(summary);
+            const identity = appendText(summary, 'span', '', 'summary-cell');
+            appendText(identity, 'strong', '№ ' + record.id, 'ticket');
+            appendText(identity, 'time', new Date(record.time).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' }));
+            const client = appendText(summary, 'span', '', 'summary-cell');
+            appendText(client, 'strong', record.name);
+            appendText(client, 'small', record.phone);
+
+            const body = appendText(row, 'div', '', 'details-body');
+            if (type === 'order') {
+                const items = record.items || [];
+                const positions = appendText(summary, 'span', '', 'summary-cell');
+                appendText(positions, 'strong', items[0]?.name || 'Оборудование');
+                appendText(positions, 'small', 'Позиций в заявке: ' + items.length);
+                const total = items.reduce((sum, item) => sum + item.qty * item.price, 0);
+                appendText(summary, 'strong', total.toLocaleString('ru-RU') + ' ₽', 'amount');
+                appendText(body, 'h2', 'Состав заказа');
+                const list = document.createElement('ul');
+                body.append(list);
+                for (const item of items) appendText(list, 'li', item.name + ' × ' + item.qty + ' шт.');
+            } else {
+                appendText(summary, 'strong', record.object || 'Объект не указан');
+                appendText(summary, 'small', 'Форма на главной');
+                appendText(body, 'h2', 'Интересующие системы');
+                appendText(body, 'p', (record.systems || []).join(', ') || 'Системы не указаны');
+            }
+            appendText(summary, 'span', '', 'chevron').setAttribute('aria-hidden', 'true');
+            if (record.comment) {
+                appendText(body, 'h2', 'Комментарий клиента');
+                appendText(body, 'p', record.comment);
+            }
+            previous.after(row);
+            previous = row;
+        }
+    }
+}
+
+window.addEventListener('storage', event => {
+    if (event.key === requestKey) renderTestRequests();
+});
+
 function showDashboard(signedIn) {
+    if (signedIn) renderTestRequests();
     login.hidden = signedIn;
     dashboard.hidden = !signedIn;
     logout.hidden = !signedIn;
