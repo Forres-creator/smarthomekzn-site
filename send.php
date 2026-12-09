@@ -1,6 +1,6 @@
 <?php
 // Приём заявок с сайта: форма консультации (type=lead) и корзина каталога (type=order).
-// Заявка сохраняется в data/orders.jsonl и отправляется письмом на почту из config.php.
+// Заявка сохраняется в закрытом файле orders.jsonl и отправляется письмом на почту из config.php.
 
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
@@ -51,10 +51,15 @@ $extra = [
     'systems' => array_map(fn($s) => $clean($s, 50), array_slice((array)($in['systems'] ?? []), 0, 20)),
 ];
 
-// хранилище закрыто от браузера через data/.htaccess
-$dir = __DIR__ . '/data';
-if (!is_dir($dir)) mkdir($dir, 0750, true);
-if (!file_exists("$dir/.htaccess")) file_put_contents("$dir/.htaccess", "Require all denied\nDeny from all\n");
+// SMARTHOME_DATA_DIR должен указывать на закрытую папку вне корня сайта.
+$dir = getenv('SMARTHOME_DATA_DIR') ?: '';
+$root = realpath($_SERVER['DOCUMENT_ROOT'] ?? __DIR__) ?: __DIR__;
+$dir = $dir !== '' ? realpath($dir) : false;
+$root = rtrim(str_replace(chr(92), '/', $root), '/') . '/';
+$path = $dir ? rtrim(str_replace(chr(92), '/', $dir), '/') . '/' : '';
+if (!$dir || stripos($path, $root) === 0 || !is_dir($dir) || !is_writable($dir)) {
+    reply(503, ['ok' => false, 'error' => 'storage']);
+}
 
 // не больше N заявок с одного IP за 10 минут
 $ip = $_SERVER['REMOTE_ADDR'] ?? '';
@@ -76,7 +81,10 @@ $record = [
     'items' => $items, 'total' => $total, 'extra' => $extra,
     'ip' => $ip, 'ua' => mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 200),
 ];
-file_put_contents("$dir/orders.jsonl", json_encode($record, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+$entry = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
+if (@file_put_contents("$dir/orders.jsonl", $entry, FILE_APPEND | LOCK_EX) !== strlen($entry)) {
+    reply(503, ['ok' => false, 'error' => 'storage']);
+}
 
 // текст письма
 $fmtPhone = sprintf('+7 (%s) %s-%s-%s', substr($phone, 1, 3), substr($phone, 4, 3), substr($phone, 7, 2), substr($phone, 9, 2));
