@@ -294,7 +294,7 @@ footer a:hover{color:var(--ink)}
       <span class="err" id="cErr"></span>
       <button class="btn btn-red" type="submit" id="cSubmit" disabled>Оформить заявку →</button>
     </form>
-    <div class="done" id="done"><div class="ic">✓</div><h3>Заявка <span id="doneId"></span> принята</h3><p>Менеджер перезвонит вам в ближайшее время. Оплачивать ничего не нужно.</p><button class="btn btn-line" data-close type="button">Вернуться в каталог</button></div>
+    <div class="done" id="done"><div class="ic">✓</div><h3>Заявка <span id="doneId"></span> принята</h3><p id="cartResult">Менеджер перезвонит вам в ближайшее время. Оплачивать ничего не нужно.</p><button class="btn btn-line" data-close type="button">Вернуться в каталог</button></div>
   </div>
 </div>
 
@@ -314,7 +314,7 @@ footer a:hover{color:var(--ink)}
   </div>
 </div>
 
-<script src="send.js?v=486e4de"></script>
+<script src="send.js?v=general-requests"></script>
 <script src="catalog-data.js"></script>
 <script src="catalog-details.js"></script>
 <script>
@@ -505,7 +505,7 @@ $('#cartForm').addEventListener('submit', async e => {
   e.preventDefault();
   errEl.textContent = '';
   const okName = nm.value.trim().length > 0;
-  const okPhone = ph.value.replace(/\D/g, '').length === 11;
+  const okPhone = validLeadPhone(ph.value);
   nm.style.borderColor = okName ? '' : 'var(--red)';
   ph.style.borderColor = okPhone ? '' : 'var(--red)';
   const items = cartItems();
