@@ -4,23 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Демо панели заявок — Smart Home Казань</title>
+<title>Демо панели заявок · Smart Home Казань</title>
 <link rel="stylesheet" href="admin.css">
 </head>
-<body><main>
-<header><strong>SMART HOME / КАЗАНЬ</strong><a href="index.html">На сайт</a></header>
+<body>
+<main>
+<header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">SH</span><div><strong>Smart Home</strong><small>Казань</small></div></div>
+    <button id="demo-logout" type="button" hidden>Выйти</button>
+</header>
+<section id="demo-login">
+    <h1>Вход в панель</h1>
+    <p class="intro">Демо для согласования. После входа откроются вымышленные заявки.</p>
+    <form class="card" id="demo-form">
+        <label for="demo-password">Демонстрационный пароль</label>
+        <input id="demo-password" type="password" autocomplete="off" required>
+        <p id="demo-error" role="alert" hidden>Пароль не подошёл.</p>
+        <button class="primary" type="submit">Войти</button>
+    </form>
+</section>
+<div id="demo-dashboard" hidden>
 <h1>Заявки</h1>
-<p>Предварительный вид панели. Здесь показаны примеры заявок.</p>
-<nav aria-label="Тип заявки"><a href="#order">Корзина</a><a href="#lead">Консультации</a></nav>
-<section id="order">
-<h2>Корзина</h2>
-<article class="card"><small>ПРИМЕР</small><h2>Иван</h2><p>Телефон клиента</p>
-<ul><li>Камера Aqara G100 × 1</li><li>Датчик протечки Aqara T1 × 2</li></ul>
-<p>Оплата не требуется. Клиент ждёт звонка.</p></article>
+<p class="intro">Демо с вымышленными заявками. Нажмите на строку, чтобы открыть подробности.</p>
+<nav aria-label="Тип заявки">
+    <a href="#order" aria-current="page">Заказы из корзины</a>
+    <a href="#lead">Консультации</a>
+</nav>
+<section class="inbox" id="order" aria-label="Заказы из корзины">
+    <div class="columns" aria-hidden="true"><span>Заявка</span><span>Клиент</span><span>Позиции</span><span>Сумма, ориентир</span></div>
+    <details>
+        <summary>
+            <span class="summary-cell"><strong class="ticket">№ 0912-0412</strong><time datetime="2026-12-09T14:26:00+03:00">09.12.2026, 14:26</time></span>
+            <span class="summary-cell"><strong>Иван Петров</strong><small>Демо-контакт</small></span>
+            <span class="summary-cell"><strong>Камера Aqara G100</strong><small>Позиций в заявке: 2</small></span>
+            <strong class="amount">8 470 ₽</strong>
+            <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="details-body">
+            <h2>Состав заказа</h2>
+            <ul><li>Камера Aqara G100 × 1 шт.</li><li>Датчик протечки Aqara T1 × 2 шт.</li></ul>
+            <h2>Комментарий клиента</h2><p>Нужна консультация по монтажу камеры.</p>
+        </div>
+    </details>
+    <details>
+        <summary>
+            <span class="summary-cell"><strong class="ticket">№ 0912-0386</strong><time datetime="2026-12-09T11:10:00+03:00">09.12.2026, 11:10</time></span>
+            <span class="summary-cell"><strong>Мария Волкова</strong><small>Демо-контакт</small></span>
+            <span class="summary-cell"><strong>Хаб Aqara M100</strong><small>Позиций в заявке: 1</small></span>
+            <strong class="amount">3 590 ₽</strong>
+            <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="details-body"><h2>Состав заказа</h2><ul><li>Хаб Aqara M100 × 1 шт.</li></ul></div>
+    </details>
 </section>
-<section id="lead">
-<h2>Консультации</h2>
-<article class="card"><small>ПРИМЕР</small><h2>Анна</h2><p>Телефон клиента</p>
-<p>Загородный дом / коттедж</p><p>Освещение, климат</p></article>
+<section class="inbox" id="lead" aria-label="Консультации" hidden>
+    <div class="columns" aria-hidden="true"><span>Заявка</span><span>Клиент</span><span>Объект</span><span>Источник</span></div>
+    <details>
+        <summary>
+            <span class="summary-cell"><strong class="ticket">№ 0912-0463</strong><time datetime="2026-12-09T15:40:00+03:00">09.12.2026, 15:40</time></span>
+            <span class="summary-cell"><strong>Анна Соколова</strong><small>Демо-контакт</small></span>
+            <strong>Загородный дом / коттедж</strong>
+            <small>Форма на главной</small>
+            <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="details-body"><h2>Интересующие системы</h2><p>Освещение, климат, защита от протечек</p></div>
+    </details>
 </section>
-</main></body></html>
+</div>
+</main>
+<script>
+const sections = document.querySelectorAll('.inbox');
+const links = document.querySelectorAll('nav a');
+function showCurrentSection() {
+    const current = location.hash === '#lead' ? 'lead' : 'order';
+    for (const section of sections) section.hidden = section.id !== current;
+    for (const link of links) {
+        if (link.hash === '#' + current) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+    }
+}
+const login = document.getElementById('demo-login');
+const dashboard = document.getElementById('demo-dashboard');
+const logout = document.getElementById('demo-logout');
+const password = document.getElementById('demo-password');
+const error = document.getElementById('demo-error');
+
+function showDashboard(signedIn) {
+    login.hidden = signedIn;
+    dashboard.hidden = !signedIn;
+    logout.hidden = !signedIn;
+    error.hidden = true;
+}
+
+document.getElementById('demo-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (password.value.trim() !== 'SmartHome-KZN26') {
+        error.hidden = false;
+        password.focus();
+        return;
+    }
+    password.value = '';
+    showDashboard(true);
+    logout.focus();
+});
+
+logout.addEventListener('click', () => {
+    showDashboard(false);
+    password.focus();
+});
+
+window.addEventListener('hashchange', showCurrentSection);
+showCurrentSection();
+</script>
+</body>
+</html>
